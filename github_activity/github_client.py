@@ -1,11 +1,10 @@
 import json
+import os
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from enum import Enum
 from typing import Self
-
-from load_env import GITHUB_TOKEN, USER_AGENT
 
 
 class GithubEventType(str, Enum):
@@ -61,6 +60,7 @@ class GithubClient:
     """Class response for connecting with API and creating dataclasses objects."""
 
     BASE_URL = "https://api.github.com/users/{username}/events"
+    GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 
     def __init__(self, username="JohnnyCage1337"):
         self._username = username
@@ -75,18 +75,16 @@ class GithubClient:
         current_url = self.BASE_URL.format(username=self.username)
 
         req = urllib.request.Request(current_url)
-        req.add_header("User-Agent", f"{USER_AGENT or 'github-activity-cli'}")
+        req.add_header("User-Agent", "github-activity-cli")
         req.add_header("Accept", "application/vnd.github+json")
         req.add_header("X-Github-Api-Version", "2026-03-10")
 
-        if GITHUB_TOKEN:
-            req.add_header("Authorization", f"Bearer {GITHUB_TOKEN}")
+        if self.GITHUB_TOKEN:
+            req.add_header("Authorization", f"Bearer {self.GITHUB_TOKEN}")
 
         try:
             with urllib.request.urlopen(req) as response:
                 raw_json = json.loads(response.read().decode("utf-8"))
-                with open("mock.json", "w") as f:
-                    json.dump(raw_json, f, indent=4)
                 return raw_json
         except Exception as e:
             raise e

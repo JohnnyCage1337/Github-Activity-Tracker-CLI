@@ -1,0 +1,7 @@
+[project]
+name = "github-activity"
+version = "0.1.0"
+dependencies = []
+
+[project.scripts]
+github-activity = "github_activity.cli:main"
